@@ -100,7 +100,24 @@ nav svg{display:block;margin:0 auto 2px;width:24px;height:24px;fill:none;stroke:
 </div></header>
 
 <main>
-  <div class="page on" id="page-check">
+  <div class="page on" id="page-stats">
+    <div class="card">
+      <h2>내 번호, 지난 회차였다면?</h2>
+      <label class="btn scan" for="photo">용지 찍어서 분석하기</label>
+      <label class="btn light mt" for="gallery">저장된 사진에서 선택</label>
+      <p class="sub mt photoMsg">QR코드까지 나오게 찍어 주세요.</p>
+    </div>
+    <div id="analysis"></div>
+    <div class="card" id="recentCard"></div>
+    <div class="card">
+      <h2>역대 1등 번호끼리 겹친 기록</h2>
+      <p class="sub">실제 1등 번호 중 서로 5개 이상 같은 회차를 찾습니다.</p>
+      <button class="light mt" id="runOverlap">기록 찾기</button>
+      <div class="mt" id="overlapOut"></div>
+    </div>
+  </div>
+
+  <div class="page" id="page-check">
     <div class="card">
       <label class="btn scan" for="photo">용지 찍어서 확인하기</label>
       <input type="file" id="photo" accept="image/*" capture="environment">
@@ -117,22 +134,6 @@ nav svg{display:block;margin:0 auto 2px;width:24px;height:24px;fill:none;stroke:
       </details>
     </div>
     <div id="result"></div>
-  </div>
-
-  <div class="page" id="page-stats">
-    <div class="card">
-      <h2>내 번호, 지난 회차였다면?</h2>
-      <label class="btn scan" for="photo">용지 찍어서 분석하기</label>
-      <p class="sub mt photoMsg">QR코드까지 나오게 찍어 주세요.</p>
-    </div>
-    <div id="analysis"></div>
-    <div class="card" id="recentCard"></div>
-    <div class="card">
-      <h2>역대 1등 번호끼리 겹친 기록</h2>
-      <p class="sub">실제 1등 번호 중 서로 5개 이상 같은 회차를 찾습니다.</p>
-      <button class="light mt" id="runOverlap">기록 찾기</button>
-      <div class="mt" id="overlapOut"></div>
-    </div>
   </div>
 
   <div class="page" id="page-tune">
@@ -221,8 +222,8 @@ nav svg{display:block;margin:0 auto 2px;width:24px;height:24px;fill:none;stroke:
 </main>
 
 <nav><div>
-  <button class="on" data-tab="check"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 12l3 3 5-6"/></svg>당첨확인</button>
-  <button data-tab="stats"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V5M17 16V9"/></svg>분석</button>
+  <button class="on" data-tab="stats"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V5M17 16V9"/></svg>분석</button>
+  <button data-tab="check"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 12l3 3 5-6"/></svg>당첨확인</button>
   <button data-tab="box"><svg viewBox="0 0 24 24"><path d="M4 8h16v12H4zM3 4h18v4H3zM10 12h4"/></svg>보관함</button>
   <button data-tab="draws"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>당첨번호</button>
   <button data-tab="set"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>설정</button>
@@ -238,7 +239,7 @@ nav svg{display:block;margin:0 auto 2px;width:24px;height:24px;fill:none;stroke:
 <div id="toast" role="status"></div>
 
 <script>
-const APP_VERSION = 6;
+const APP_VERSION = 7;
 const $ = id => document.getElementById(id);
 const SOURCE = "https://smok95.github.io/lotto/results/"; // 공개 당첨번호 자료
 const PRICE = 1000; // 한 게임 가격
