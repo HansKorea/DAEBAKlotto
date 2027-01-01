@@ -9,7 +9,7 @@
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
-:root{--main:#0b5d46;--gold:#fbc400;--bg:#f1f4f2;--text:#1b2421;--sub:#5f6b66;--line:#e2e8e5}
+:root{--main:#0b5d46;--gold:#fbc400;--bg:#f1f4f2;--text:#1b2421;--sub:#5f6b66;--line:#e2e8e5;--red:#b3362a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--text);line-height:1.5;
   font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
@@ -28,20 +28,24 @@ main{padding:0 16px calc(96px + env(safe-area-inset-bottom));margin-top:-36px}
 .card{background:#fff;border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 2px 10px rgba(10,50,38,.07)}
 .card h2{margin:0 0 12px;font-size:17px}
 .sub{color:var(--sub);font-size:14px;margin:0}
+.sub.mt{margin-top:10px}
+.red{color:var(--red);font-weight:700}
 .between{display:flex;justify-content:space-between;align-items:center;gap:8px}
 button,.btn{display:block;width:100%;padding:14px;border:0;border-radius:14px;font:inherit;font-weight:700;
   text-align:center;background:var(--main);color:#fff;cursor:pointer}
 button:active,.btn:active{opacity:.75}
 .btn.scan{background:var(--gold);color:#2b2200;font-size:18px;padding:18px}
+.gold{background:var(--gold);color:#2b2200}
 .light{background:#e9f0ed;color:var(--main)}
 .small{width:auto;padding:7px 12px;font-size:13px;border-radius:10px}
 .mt{margin-top:10px}
-.sub.mt{margin-top:10px}
-input,textarea{font:inherit;font-size:16px;width:100%;padding:12px;border:1px solid #cbd5d0;border-radius:12px;background:#fff;color:var(--text)}
+input,textarea,select{font:inherit;font-size:16px;width:100%;padding:12px;border:1px solid #cbd5d0;border-radius:12px;background:#fff;color:var(--text)}
 input[type=file]{display:none}
+input[type=checkbox]{width:22px;height:22px;padding:0;flex:none;accent-color:var(--main)}
 label.f{display:block;font-size:14px;color:var(--sub);margin:12px 0 4px}
+label.opt{display:flex;align-items:center;gap:10px;padding:8px 0}
 .balls{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
-.ball{width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+.ball{width:36px;height:36px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
   font-size:15px;font-weight:800;color:#fff}
 .c1{background:#fbc400;color:#3b2f00}.c2{background:#2f7fc4}.c3{background:#d9483b}.c4{background:#6d7680}.c5{background:#4b8f2f}
 .ball.dim{opacity:.25}
@@ -54,14 +58,17 @@ label.f{display:block;font-size:14px;color:var(--sub);margin:12px 0 4px}
 .counts div{background:#f1f4f2;border-radius:12px;padding:8px 0;text-align:center;font-size:12px;color:var(--sub)}
 .counts b{display:block;font-size:18px;color:var(--text)}
 .counts .top{background:#fff3c2}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--sub);font-weight:600}
 summary{cursor:pointer;color:var(--main);font-weight:700}
 #nums{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 #nums input,#bonus{padding:12px 0;text-align:center;font-weight:700}
 #bonus{width:60px}
 .row{border-top:1px solid var(--line);padding:12px 0}
 .row .ball{width:30px;height:30px;font-size:13px}
-details .row:first-of-type{margin-top:10px}
-.acts{display:flex;gap:6px}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
 nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);
   padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav div{max-width:480px;margin:auto;display:flex}
@@ -69,11 +76,22 @@ nav button{background:none;color:#6b7772;border-radius:0;padding:9px 0 8px;font-
 nav button.on{color:var(--main)}
 nav svg{display:block;margin:0 auto 2px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);width:max-content;max-width:88%;
-  background:#1b2421;color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+  background:#1b2421;color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
 #toast.on{opacity:1}
+#updateBar{display:none;border-radius:0}
+#markView{display:none;position:fixed;inset:0;background:#fff;z-index:20;overflow:auto;padding:18px}
+#markView.on{display:block}
+#markView>div{max-width:440px;margin:auto}
+.tabs{display:flex;gap:6px;margin:14px 0}
+.tabs button{padding:12px 0}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.grid span{aspect-ratio:1/1.15;display:flex;align-items:center;justify-content:center;border:1px solid #cbd5d0;
+  border-radius:8px;font-size:17px;color:#8a9691}
+.grid .pick{background:#111;border-color:#111;color:#fff;font-weight:800;font-size:20px}
 </style>
 </head>
 <body>
+<button id="updateBar" class="gold">새 버전이 있습니다. 눌러서 업데이트</button>
 <header><div>
   <h1 id="appName">대박로또</h1>
   <div id="latest"><div class="info">번호를 준비하고 있습니다</div></div>
@@ -106,6 +124,43 @@ nav svg{display:block;margin:0 auto 2px;width:24px;height:24px;fill:none;stroke:
       <p class="sub mt photoMsg">QR코드까지 나오게 찍어 주세요.</p>
     </div>
     <div id="analysis"></div>
+    <div class="card">
+      <h2>규칙 실험실</h2>
+      <p class="sub">지난 회차마다 5게임씩 샀다고 가정해 번호 고르는 방법을 비교합니다.</p>
+      <button class="mt" id="runLab">실험 시작</button>
+      <div class="mt" id="labOut"></div>
+      <button class="light mt" id="runOverlap">역대 1등 번호끼리 겹친 기록</button>
+      <div class="mt" id="overlapOut"></div>
+    </div>
+  </div>
+
+  <div class="page" id="page-tune">
+    <div class="card">
+      <h2>번호 손질하기</h2>
+      <p class="sub">진한 공은 남기고 흐린 공은 바꿉니다. 공을 눌러 바꿀 수 있습니다.
+        처음에는 과거 최고 기록 때 맞은 번호를 최대 4개까지 남겨 두었습니다.</p>
+      <div class="mt" id="tuneGames"></div>
+    </div>
+    <div class="card">
+      <h2>추천 조건</h2>
+      <p class="sub">게임끼리 번호가 겹치지 않게 나누는 것은 항상 적용됩니다.</p>
+      <label class="opt"><input type="checkbox" id="optPop" checked>많이 고를 만한 조합 피하기</label>
+      <label class="opt"><input type="checkbox" id="optPast" checked>과거 3등 이상 조합 빼기</label>
+      <label class="f" for="optStyle">취향 (당첨 확률과는 무관)</label>
+      <select id="optStyle">
+        <option value="none">없음</option>
+        <option value="recent">최근 5주에 나온 번호 위주</option>
+        <option value="shape">최고 기록 때 1등과 비슷한 홀짝·합계</option>
+      </select>
+      <button class="mt" id="makeTune">추천 번호 만들기</button>
+    </div>
+    <div id="tuneOut"></div>
+    <button class="light" data-go="stats">분석으로 돌아가기</button>
+  </div>
+
+  <div class="page" id="page-box">
+    <div class="card" id="ledger"></div>
+    <div id="boxList"></div>
   </div>
 
   <div class="page" id="page-draws">
@@ -138,49 +193,106 @@ nav svg{display:block;margin:0 auto 2px;width:24px;height:24px;fill:none;stroke:
       <button class="mt" id="saveName">이름 저장</button>
     </div>
     <div class="card">
-      <h2>데이터</h2>
+      <h2>한 달 예산</h2>
+      <input id="budget" inputmode="numeric" maxlength="8" placeholder="예: 20000" aria-label="한 달 예산(원)">
+      <button class="mt" id="saveBudget">예산 저장</button>
+      <p class="sub mt">비워 두면 예산을 쓰지 않습니다.</p>
+    </div>
+    <div class="card">
+      <h2>전체 백업</h2>
+      <p class="sub">보관함, 예산, 앱 이름, 당첨번호를 한 파일에 저장합니다.</p>
+      <button class="mt" id="backupAll">전체 백업</button>
+      <label class="btn light mt" for="restore">백업 파일 불러오기</label>
+      <input type="file" id="restore">
+    </div>
+    <div class="card">
+      <h2>당첨번호 CSV</h2>
       <p class="sub" id="status"></p>
       <button class="mt" id="backup">CSV로 백업</button>
       <label class="btn light mt" for="csv">CSV 불러오기</label>
       <input type="file" id="csv">
       <p class="sub mt" id="csvMsg"></p>
     </div>
-    <p class="sub">용지 사진과 내 번호는 이 휴대폰 안에서만 처리됩니다. 새 당첨번호는 개인이 공개한 자료(GitHub smok95/lotto)에서
-      받아오며, 정확한 결과는 동행복권에서 확인하세요.</p>
+    <p class="sub">앱 버전 <span id="ver"></span>. 용지 사진과 내 번호는 이 휴대폰 안에서만 처리됩니다. 당첨번호와 당첨금은
+      개인이 공개한 자료(GitHub smok95/lotto)에서 받아오므로, 정확한 결과는 동행복권에서 확인하세요.</p>
   </div>
 </main>
 
 <nav><div>
   <button class="on" data-tab="check"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 12l3 3 5-6"/></svg>당첨확인</button>
   <button data-tab="stats"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V5M17 16V9"/></svg>분석</button>
+  <button data-tab="box"><svg viewBox="0 0 24 24"><path d="M4 8h16v12H4zM3 4h18v4H3zM10 12h4"/></svg>보관함</button>
   <button data-tab="draws"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>당첨번호</button>
   <button data-tab="set"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>설정</button>
 </div></nav>
+
+<div id="markView"><div>
+  <div class="between"><b>용지 표시 화면</b><button class="small light" id="closeMark">닫기</button></div>
+  <div class="tabs" id="markTabs"></div>
+  <div class="grid" id="markGrid"></div>
+  <p class="headline mt" id="markNums"></p>
+  <p class="sub">검은 칸의 번호를 용지에 그대로 칠하세요.</p>
+</div></div>
 <div id="toast" role="status"></div>
 
 <script>
+const APP_VERSION = 4;
 const $ = id => document.getElementById(id);
-const KEY = "lottoDraws";
 const SOURCE = "https://smok95.github.io/lotto/results/"; // 공개 당첨번호 자료
-const draws = new Map(); // 회차 -> { win, bonus }
+const PRICE = 1000; // 한 게임 가격
 const TYPES = { q: "자동", m: "수동", s: "반자동" };
-let ticket = null;       // { round, games: [{ nums, type }] }
-let listSize = 10;
+const ALL = Array.from({ length: 45 }, (_, i) => i + 1);
 
+/* ---------- 저장소 ---------- */
+function readStore(key, def) {
+  try {
+    const v = JSON.parse(localStorage.getItem(key));
+    return v === null ? def : v;
+  } catch (e) { return def; }
+}
+function writeStore(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+  catch (e) { return false; }
+}
+
+const draws = new Map(); // 회차 -> { win, bonus }
+let ticket = null;       // { round, games: [{ nums, type }] }
+let box = [];            // [{ round, games, bought }]
+let prizes = {};         // 회차 -> [1등, 2등, 3등, 4등, 5등 당첨금]
+let budget = 0;
+let listSize = 10;
+let tune = null;
+let mark = null;
+
+/* ---------- 검사 ---------- */
 const validGame = a => Array.isArray(a) && a.length === 6 && new Set(a).size === 6 &&
   a.every(n => Number.isInteger(n) && n >= 1 && n <= 45);
 const validDraw = (no, win, bonus) => Number.isInteger(no) && no > 0 &&
   validGame(win) && Number.isInteger(bonus) && bonus >= 1 && bonus <= 45 &&
   !win.includes(bonus);
+const sortNums = a => [...a].sort((x, y) => x - y);
+function cleanTicket(t) {
+  if (!t || !Number.isInteger(t.round) || t.round < 0 || t.round > 9999 ||
+    !Array.isArray(t.games) || !t.games.length || !t.games.every(g => g && validGame(g.nums))) return null;
+  return { round: t.round, games: t.games.map(g => ({
+    nums: sortNums(g.nums), type: Object.values(TYPES).includes(g.type) ? g.type : ""
+  })) };
+}
+function cleanItem(x) {
+  const t = cleanTicket(x);
+  return t && t.round ? { ...t, bought: !!x.bought } : null;
+}
 
 /* ---------- 공통 화면 ---------- */
-const ball = (n, dim) =>
-  `<span class="ball c${Math.min(5, Math.ceil(n / 10))}${dim ? " dim" : ""}">${n}</span>`;
+const color = n => "c" + Math.min(5, Math.ceil(n / 10));
+const ball = (n, dim) => `<span class="ball ${color(n)}${dim ? " dim" : ""}">${n}</span>`;
 const drawBalls = d => `<div class="balls">${d.win.map(n => ball(n)).join("")}
   <span class="plus">+</span>${ball(d.bonus)}</div>`;
 const matchBalls = (d, mine) => `<div class="balls">${d.win.map(n => ball(n, !mine.includes(n))).join("")}
   <span class="plus">+</span>${ball(d.bonus, !mine.includes(d.bonus))}</div>`;
-const gameName = (g, i) => `${String.fromCharCode(65 + i)}게임 ${g.type || ""}`.trim();
+const letter = i => String.fromCharCode(65 + i);
+const gameName = (g, i) => `${letter(i)}게임 ${g.type || ""}`.trim();
+const won = n => n.toLocaleString("ko-KR") + "원";
 const drawDate = no =>
   new Date(Date.UTC(2002, 11, 7) + (no - 1) * 7 * 86400000).toISOString().slice(0, 10);
 
@@ -192,45 +304,47 @@ function toast(text) {
   toastTimer = setTimeout(() => $("toast").classList.remove("on"), 2800);
 }
 function photoMsg(text) {
-  document.querySelectorAll(".photoMsg").forEach(p => p.textContent = text);
+  document.querySelectorAll(".photoMsg").forEach(p => { p.textContent = text; });
 }
 function showTab(name) {
+  const navName = name === "tune" ? "stats" : name;
   document.querySelectorAll(".page").forEach(p => p.classList.toggle("on", p.id === "page-" + name));
-  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === navName));
   window.scrollTo(0, 0);
 }
-document.querySelectorAll("nav button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+document.querySelectorAll("nav button").forEach(b => { b.onclick = () => showTab(b.dataset.tab); });
 
-/* ---------- 저장 ---------- */
-function save() {
-  try {
-    localStorage.setItem(KEY, JSON.stringify([...draws]));
-    return true;
-  } catch (e) { return false; }
+function download(name, text, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
-const saveNote = ok => ok ? "" : " (저장 실패: CSV로 백업하세요)";
+
+/* ---------- 불러오기·저장 ---------- */
+const save = () => writeStore("lottoDraws", [...draws]);
+const saveNote = ok => ok ? "" : " (저장 실패: 백업해 두세요)";
 
 function loadSaved() {
-  try {
-    for (const [no, d] of JSON.parse(localStorage.getItem(KEY) || "[]"))
-      if (validDraw(no, d.win, d.bonus)) draws.set(no, d);
-  } catch (e) {}
-  try {
-    const t = JSON.parse(localStorage.getItem("lottoTicket") || "null");
-    if (t && Number.isInteger(t.round) && t.games.length && t.games.every(g => validGame(g.nums))) {
-      ticket = { round: t.round, games: t.games.map(g => ({
-        nums: g.nums, type: Object.values(TYPES).includes(g.type) ? g.type : ""
-      })) };
-      fillTicketForm();
-    }
-  } catch (e) {}
+  const list = readStore("lottoDraws", []);
+  if (Array.isArray(list)) list.forEach(x => {
+    if (Array.isArray(x) && x[1] && validDraw(x[0], x[1].win, x[1].bonus)) draws.set(x[0], x[1]);
+  });
+  ticket = cleanTicket(readStore("lottoTicket", null));
+  const saved = readStore("lottoBox", []);
+  box = (Array.isArray(saved) ? saved : []).map(cleanItem).filter(Boolean);
+  const p = readStore("lottoPrizes", {});
+  prizes = p && typeof p === "object" ? p : {};
+  budget = Number(readStore("lottoBudget", 0)) || 0;
+  $("budget").value = budget || "";
+  fillTicketForm();
 }
 function setTicket(t) {
   ticket = t;
-  try {
-    if (t) localStorage.setItem("lottoTicket", JSON.stringify(t));
-    else localStorage.removeItem("lottoTicket");
-  } catch (e) {}
+  writeStore("lottoTicket", t);
   renderTicket();
 }
 function fillTicketForm() {
@@ -265,14 +379,13 @@ function missingRounds() {
   for (let i = 1; i <= expectedRound(); i++) if (!draws.has(i)) out.push(i);
   return out;
 }
+const roundsDesc = () => [...draws.keys()].sort((a, b) => b - a);
 function suggestRound() {
   if (!draws.size) return;
   if (boxes.some(b => b.value) || $("bonus").value) return; // 입력 중이면 그대로 둠
   const miss = missingRounds();
   $("no").value = miss.length ? miss[0] : Math.max(...draws.keys()) + 1;
 }
-
-/* ---------- 상단 최신 회차 ---------- */
 function renderLatest() {
   if (!draws.size) {
     $("latest").innerHTML = `<div class="info">저장된 당첨번호가 없습니다</div>`;
@@ -285,14 +398,13 @@ function renderLatest() {
     (no < now ? `<span class="wait">${now}회 당첨번호를 기다리고 있습니다</span>` : "");
 }
 
-/* ---------- 자동 업데이트 ---------- */
+/* ---------- 당첨번호 자동 업데이트 ---------- */
 let updating = false;
 let lastUpdate = 0;
 
 function addOnline(item) { // 빠진 회차만 추가
   if (!item || !Array.isArray(item.numbers)) return false;
-  const no = item.draw_no, bonus = item.bonus_no;
-  const win = [...item.numbers].sort((a, b) => a - b);
+  const no = item.draw_no, bonus = item.bonus_no, win = sortNums(item.numbers);
   if (draws.has(no) || !validDraw(no, win, bonus)) return false;
   draws.set(no, { win, bonus });
   return true;
@@ -306,31 +418,26 @@ async function getJson(name) {
 async function autoUpdate(manual) {
   if (updating) return;
   if (!manual && Date.now() - lastUpdate < 60000) return;
-  renderLatest();
-  const miss = missingRounds();
-  if (!miss.length) {
-    $("autoMsg").textContent = `최신 상태입니다 (${expectedRound()}회까지). 다음 추첨 뒤 앱을 열면 자동으로 받아옵니다.`;
-    if (manual) toast("이미 최신 상태입니다.");
-    return;
-  }
   updating = true;
   lastUpdate = Date.now();
-  $("autoMsg").textContent = "새 회차를 확인하고 있습니다...";
+  renderLatest();
+  const miss = missingRounds();
   const added = [];
   let failed = false;
-  try {
-    if (miss.length > 10) {
-      const all = await getJson("all.json");
-      (Array.isArray(all) ? all : []).forEach(x => { if (addOnline(x)) added.push(x.draw_no); });
-    } else {
-      for (const no of miss) {
-        const item = await getJson(no + ".json");
-        if (item && item.draw_no === no && addOnline(item)) added.push(no);
+  if (miss.length) {
+    $("autoMsg").textContent = "새 회차를 확인하고 있습니다...";
+    try {
+      if (miss.length > 10) {
+        const all = await getJson("all.json");
+        (Array.isArray(all) ? all : []).forEach(x => { if (addOnline(x)) added.push(x.draw_no); });
+      } else {
+        for (const no of miss) {
+          const item = await getJson(no + ".json");
+          if (item && item.draw_no === no && addOnline(item)) added.push(no);
+        }
       }
-    }
-  } catch (e) { failed = true; }
-  updating = false;
-
+    } catch (e) { failed = true; }
+  }
   let note = "";
   if (added.length) {
     note = saveNote(save());
@@ -340,36 +447,101 @@ async function autoUpdate(manual) {
   const left = missingRounds();
   const addedText = added.length > 5 ? `${added.length}개 회차` : added.map(n => n + "회").join(", ");
   if (added.length) toast(`${addedText} 당첨번호를 받아왔습니다.` + note);
-  else if (manual) toast(failed ? "연결하지 못했습니다. 잠시 후 다시 시도하세요." : "아직 새 번호가 올라오지 않았습니다.");
-
-  if (!left.length) {
-    $("autoMsg").textContent = `최신 상태입니다 (${expectedRound()}회까지). 다음 추첨 뒤 앱을 열면 자동으로 받아옵니다.`;
-  } else if (failed) {
-    $("autoMsg").textContent = "공개 자료에 연결하지 못했습니다. 잠시 후 다시 시도하거나 직접 입력하세요.";
-  } else {
-    $("autoMsg").textContent = `${left.slice(0, 5).map(n => n + "회").join(", ")} 번호가 아직 올라오지 않았습니다. 잠시 후 다시 확인합니다.`;
-  }
+  else if (manual) toast(!miss.length ? "이미 최신 상태입니다."
+    : failed ? "연결하지 못했습니다. 잠시 후 다시 시도하세요." : "아직 새 번호가 올라오지 않았습니다.");
+  $("autoMsg").textContent = !left.length
+    ? `최신 상태입니다 (${expectedRound()}회까지). 다음 추첨 뒤 앱을 열면 자동으로 받아옵니다.`
+    : failed ? "공개 자료에 연결하지 못했습니다. 잠시 후 다시 시도하거나 직접 입력하세요."
+    : `${left.slice(0, 5).map(n => n + "회").join(", ")} 번호가 아직 올라오지 않았습니다. 잠시 후 다시 확인합니다.`;
+  updating = false;
+  await loadPrizes();
 }
 $("updateNow").onclick = () => autoUpdate(true);
+
+/* ---------- 앱 새 버전 확인 ---------- */
+let newVersion = 0;
+async function checkVersion() {
+  try {
+    const res = await fetch(location.pathname + "?check=" + Date.now(), { cache: "no-store" });
+    const m = (await res.text()).match(/const APP_VERSION = (\d+)/);
+    if (m && Number(m[1]) > APP_VERSION) {
+      newVersion = Number(m[1]);
+      $("updateBar").style.display = "block";
+    }
+  } catch (e) {}
+}
+$("updateBar").onclick = () => location.replace(location.pathname + "?v=" + newVersion);
+
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") autoUpdate(false);
+  if (document.visibilityState !== "visible") return;
+  autoUpdate(false);
+  checkVersion();
 });
 setInterval(() => {
   if (document.visibilityState === "visible") autoUpdate(false);
 }, 10 * 60 * 1000);
 
-/* ---------- 화면 그리기 ---------- */
+/* ---------- 등수·당첨금 ---------- */
+function rank(g, d) {
+  const hit = g.filter(n => d.win.includes(n)).length;
+  if (hit === 6) return 1;
+  if (hit === 5) return g.includes(d.bonus) ? 2 : 3;
+  return hit === 4 ? 4 : hit === 3 ? 5 : 0;
+}
+function prizeOf(no, r) {
+  const p = prizes[no];
+  if (Array.isArray(p) && p[r - 1] > 0) return p[r - 1];
+  return r === 4 ? 50000 : r === 5 ? 5000 : null;
+}
+function outcome(t) { // 추첨 전이면 null
+  const d = draws.get(t.round);
+  if (!d) return null;
+  const ranks = t.games.map(g => rank(g.nums, d));
+  let sum = 0, pending = false;
+  ranks.filter(Boolean).forEach(r => {
+    const p = prizeOf(t.round, r);
+    if (p === null) pending = true; else sum += p;
+  });
+  const wins = ranks.filter(Boolean);
+  return { d, ranks, sum, pending, count: wins.length, best: wins.length ? Math.min(...wins) : 0 };
+}
+const moneyText = o => o.pending
+  ? (o.sum ? won(o.sum) + " + 확인 중" : "당첨금 확인 중") : won(o.sum);
+
+async function loadPrizes() { // 1~3등이 있는 회차만 당첨금 조회
+  const need = new Set();
+  [ticket, ...box].forEach(t => {
+    const o = t && t.round ? outcome(t) : null;
+    if (o && o.pending) need.add(t.round);
+  });
+  let changed = false;
+  for (const no of need) {
+    try {
+      const item = await getJson(no + ".json");
+      const div = item && item.divisions;
+      if (Array.isArray(div) && div.length >= 5 && div.every(x => x && Number.isFinite(x.prize))) {
+        prizes[no] = div.slice(0, 5).map(x => x.prize);
+        changed = true;
+      }
+    } catch (e) {}
+  }
+  if (changed) {
+    writeStore("lottoPrizes", prizes);
+    renderTicket();
+    renderBox();
+  }
+}
+
+/* ---------- 전체 다시 그리기 ---------- */
 function render() {
-  const nos = [...draws.keys()].sort((a, b) => b - a);
+  const nos = roundsDesc();
   const miss = missingRounds();
   renderLatest();
-  if (!nos.length) {
-    $("status").textContent = "저장된 회차가 없습니다.";
-  } else {
-    const more = miss.length > 10 ? ` 외 ${miss.length - 10}개` : "";
-    const missText = miss.length ? `빠진 회차: ${miss.slice(0, 10).join(", ")}${more}` : "빠진 회차 없음";
-    $("status").textContent = `${nos.length}개 회차 저장됨 (최신 ${nos[0]}회). ${missText}`;
-  }
+  const more = miss.length > 10 ? ` 외 ${miss.length - 10}개` : "";
+  $("status").textContent = nos.length
+    ? `${nos.length}개 회차 저장됨 (최신 ${nos[0]}회). ` +
+      (miss.length ? `빠진 회차: ${miss.slice(0, 10).join(", ")}${more}` : "빠진 회차 없음")
+    : "저장된 회차가 없습니다.";
   $("list").innerHTML = nos.slice(0, listSize).map(no => `<div class="row">
     <div class="between"><b>${no}회</b><div class="acts">
       <button class="small light" data-edit="${no}">수정</button>
@@ -377,6 +549,7 @@ function render() {
     <div class="mt">${drawBalls(draws.get(no))}</div></div>`).join("");
   $("more").style.display = nos.length > listSize ? "block" : "none";
   renderTicket();
+  renderBox();
 }
 $("more").onclick = () => { listSize += 20; render(); };
 
@@ -394,21 +567,22 @@ document.addEventListener("click", e => {
 $("nums").innerHTML = [1, 2, 3, 4, 5, 6].map(i =>
   `<input inputmode="numeric" maxlength="2" aria-label="번호 ${i}">`).join("");
 const boxes = [...document.querySelectorAll("#nums input")];
-boxes.forEach((box, i) => box.oninput = () => {
-  box.value = box.value.replace(/\D/g, "");
-  if (box.value.length === 2 || Number(box.value) >= 5)
-    (boxes[i + 1] || $("bonus")).focus();
+boxes.forEach((input, i) => {
+  input.oninput = () => {
+    input.value = input.value.replace(/\D/g, "");
+    if (input.value.length === 2 || Number(input.value) >= 5) (boxes[i + 1] || $("bonus")).focus();
+  };
 });
 $("add").onclick = () => {
   const no = Number($("no").value);
-  const win = boxes.map(b => Number(b.value)).sort((a, b) => a - b);
+  const win = sortNums(boxes.map(b => Number(b.value)));
   const bonus = Number($("bonus").value);
   if (!validDraw(no, win, bonus))
     return toast("회차와 번호를 확인하세요. 1~45 사이의 서로 다른 번호여야 합니다.");
   if (draws.has(no) && !confirm(`${no}회가 이미 있습니다. 바꿀까요?`)) return;
   draws.set(no, { win, bonus });
   const ok = save();
-  boxes.forEach(b => b.value = "");
+  boxes.forEach(b => { b.value = ""; });
   $("bonus").value = "";
   render();
   suggestRound();
@@ -419,7 +593,7 @@ $("list").onclick = e => {
   if (edit) {
     const d = draws.get(Number(edit));
     $("no").value = edit;
-    boxes.forEach((b, i) => b.value = d.win[i]);
+    boxes.forEach((b, i) => { b.value = d.win[i]; });
     $("bonus").value = d.bonus;
     $("no").scrollIntoView({ behavior: "smooth", block: "center" });
     toast(`${edit}회를 수정한 뒤 저장하세요.`);
@@ -433,25 +607,18 @@ $("list").onclick = e => {
   }
 };
 
-/* ---------- 이번 회차 당첨 확인 ---------- */
-function rank(g, d) {
-  const hit = g.filter(n => d.win.includes(n)).length;
-  if (hit === 6) return 1;
-  if (hit === 5) return g.includes(d.bonus) ? 2 : 3;
-  return hit === 4 ? 4 : hit === 3 ? 5 : 0;
-}
+/* ---------- 당첨 확인 ---------- */
 function renderTicket() {
   renderAnalysis();
   if (!ticket) { $("result").innerHTML = ""; return; }
   const { round, games } = ticket;
-  const d = draws.get(round);
+  const o = round ? outcome(ticket) : null;
   let head;
-  if (d) {
-    const wins = games.map(g => rank(g.nums, d)).filter(Boolean).sort();
-    const title = wins.length
-      ? `${wins[0]}등 당첨! (당첨 ${wins.length}게임)` : "아쉽지만 낙첨입니다";
-    head = `<p class="sub">${round}회 구매 결과</p><div class="headline">${title}</div>${drawBalls(d)}` +
-      (wins.length ? `<p class="sub mt">동행복권에서 한 번 더 확인하세요.</p>` : "");
+  if (o) {
+    head = `<p class="sub">${round}회 구매 결과</p>
+      <div class="headline">${o.count ? `${o.best}등 당첨! (당첨 ${o.count}게임)` : "아쉽지만 낙첨입니다"}</div>
+      ${drawBalls(o.d)}` + (o.count ? `<p class="mt"><b>당첨금 ${moneyText(o)}</b> <span class="sub">(세금 떼기 전)</span></p>
+      <p class="sub">동행복권에서 한 번 더 확인하고, 지급기한 1년 안에 받으세요.</p>` : "");
   } else if (!round) {
     head = `<div class="headline">구매 회차를 입력해 주세요</div>
       <p class="sub">위의 '번호 직접 입력·수정'에서 회차를 넣으면 이번 결과를 볼 수 있습니다.</p>`;
@@ -463,20 +630,28 @@ function renderTicket() {
       <p class="sub">번호가 올라오면 자동으로 결과가 나옵니다. 급하면 직접 입력하세요.</p>
       <button class="mt" data-enter="${round}">${round}회 직접 입력하기</button>`;
   }
+  if (round && !box.some(x => keyOf(x) === keyOf(ticket)))
+    head += `<button class="mt" id="keepTicket">구매한 용지로 보관함에 담기</button>`;
   head += `<button class="light mt" data-go="stats">지난 회차 최고 등수 분석 보기</button>`;
   $("result").innerHTML = `<div class="card">${head}</div>` + games.map((g, i) => {
-    const r = d ? rank(g.nums, d) : 0;
-    const hit = d ? g.nums.filter(n => d.win.includes(n)).length : 0;
-    const on = n => !d || d.win.includes(n) || (r === 2 && n === d.bonus);
-    const badge = d ? `<span class="badge${r ? " win" : ""}">${r ? r + "등 당첨" : `낙첨 · ${hit}개 일치`}</span>` : "";
+    const r = o ? o.ranks[i] : 0;
+    const hit = o ? g.nums.filter(n => o.d.win.includes(n)).length : 0;
+    const on = n => !o || o.d.win.includes(n) || (r === 2 && n === o.d.bonus);
+    const badge = o ? `<span class="badge${r ? " win" : ""}">${r ? r + "등 당첨" : `낙첨 · ${hit}개 일치`}</span>` : "";
     return `<div class="card"><div class="between"><b>${gameName(g, i)}</b>${badge}</div>
       <div class="balls mt">${g.nums.map(n => ball(n, !on(n))).join("")}</div></div>`;
   }).join("");
 }
+$("result").addEventListener("click", e => {
+  if (e.target.id !== "keepTicket") return;
+  addBox(ticket, true);
+  renderTicket();
+  toast("보관함에 담았습니다.");
+});
 $("check").onclick = () => {
   const lines = $("games").value.split("\n").filter(l => l.trim());
   if (!lines.length) return toast("번호를 입력하세요.");
-  const games = lines.map(l => (l.match(/\d+/g) || []).map(Number).sort((a, b) => a - b));
+  const games = lines.map(l => sortNums((l.match(/\d+/g) || []).map(Number)));
   const bad = games.findIndex(g => !validGame(g));
   if (bad >= 0) return toast(`${bad + 1}번째 줄의 번호를 확인하세요.`);
   const old = ticket ? ticket.games : [];
@@ -486,6 +661,7 @@ $("check").onclick = () => {
       nums, type: old[i] && old[i].nums.join() === nums.join() ? old[i].type : ""
     }))
   });
+  loadPrizes();
   $("result").scrollIntoView({ behavior: "smooth" });
 };
 
@@ -509,23 +685,24 @@ function renderAnalysis() {
     return;
   }
   const rows = ticket.games.map((g, i) => ({ g, i, a: analyze(g.nums, ticket.round) }));
-  const won = rows.filter(x => x.a.best);
+  const hitRows = rows.filter(x => x.a.best);
   const total = draws.size - (draws.has(ticket.round) ? 1 : 0);
-  let top;
-  if (won.length) {
-    const best = Math.min(...won.map(x => x.a.best));
-    const same = won.filter(x => x.a.best === best);
+  let head;
+  if (hitRows.length) {
+    const best = Math.min(...hitRows.map(x => x.a.best));
+    const same = hitRows.filter(x => x.a.best === best);
     const first = same[0], no = first.a.nos[0];
     const times = same.reduce((sum, x) => sum + x.a.nos.length, 0);
-    top = `<p class="sub">내 용지의 역대 최고 성적</p><div class="big">${best}등</div>
+    head = `<p class="sub">내 용지의 역대 최고 성적</p><div class="big">${best}등</div>
       <p><b>${gameName(first.g, first.i)}</b> · ${no}회 (${drawDate(no)})</p>
       ${matchBalls(draws.get(no), first.g.nums)}
       <p class="sub mt">지난 ${total}개 회차 중 ${best}등은 모두 ${times}번 나왔습니다. 선명한 공이 내 번호와 일치한 번호입니다.</p>`;
   } else {
-    top = `<p class="sub">내 용지의 역대 최고 성적</p><div class="headline">당첨 이력이 없습니다</div>
+    head = `<p class="sub">내 용지의 역대 최고 성적</p><div class="headline">당첨 이력이 없습니다</div>
       <p class="sub">지난 ${total}개 회차와 비교했습니다.</p>`;
   }
-  $("analysis").innerHTML = `<div class="card">${top}</div>` + rows.map(({ g, i, a }) => `<div class="card">
+  $("analysis").innerHTML = `<div class="card">${head}
+    <button class="gold mt" id="openTune">이 번호 손질하기</button></div>` + rows.map(({ g, i, a }) => `<div class="card">
     <div class="between"><b>${gameName(g, i)}</b>
       <span class="badge${a.best ? " win" : ""}">${a.best ? `최고 ${a.best}등` : "이력 없음"}</span></div>
     <div class="balls mt">${g.nums.map(n => ball(n)).join("")}</div>
@@ -537,6 +714,302 @@ function renderAnalysis() {
         <div class="mt">${matchBalls(draws.get(no), g.nums)}</div></div>`).join("")}</details>` : ""}
   </div>`).join("");
 }
+$("analysis").addEventListener("click", e => { if (e.target.id === "openTune") openTune(); });
+
+/* ---------- 번호 손질하기 ---------- */
+function pick(pool, count, weight) { // 중복 없이 뽑기
+  const rest = [...pool], out = [];
+  while (out.length < count && rest.length) {
+    const w = rest.map(n => weight ? weight(n) : 1);
+    let x = Math.random() * w.reduce((a, b) => a + b, 0), i = 0;
+    while (i < rest.length - 1 && (x -= w[i]) >= 0) i++;
+    out.push(rest.splice(i, 1)[0]);
+  }
+  return out;
+}
+function popular(nums) { // 여러 사람이 고를 만한 모양
+  if (nums[5] <= 31) return true;
+  const gap = nums[1] - nums[0];
+  if (nums.every((n, i) => !i || n - nums[i - 1] === gap)) return true;
+  const rows = {}, cols = {};
+  nums.forEach(n => {
+    const r = Math.floor((n - 1) / 7), c = (n - 1) % 7; // 용지의 줄과 칸
+    rows[r] = (rows[r] || 0) + 1;
+    cols[c] = (cols[c] || 0) + 1;
+  });
+  return Math.max(...Object.values(rows), ...Object.values(cols)) >= 4;
+}
+function wasTop3(nums) { // 과거 회차와 5개 이상 일치
+  for (const d of draws.values()) {
+    let hit = 0;
+    for (const n of nums) if (d.win.includes(n)) hit++;
+    if (hit >= 5) return true;
+  }
+  return false;
+}
+function recentCounts(list) {
+  const c = {};
+  list.forEach(d => d.win.forEach(n => { c[n] = (c[n] || 0) + 1; }));
+  return c;
+}
+const overlapCount = games => games.length * 6 - new Set(games.flat()).size;
+const oddCount = a => a.filter(n => n % 2).length;
+const sumOf = a => a.reduce((x, y) => x + y, 0);
+
+function winRates(before, after) { // 같은 가상 추첨 20만 번으로 비교
+  const trials = 200000, bag = [...ALL], on = new Uint8Array(46);
+  let a = 0, b = 0;
+  const any = games => games.some(g => on[g[0]] + on[g[1]] + on[g[2]] + on[g[3]] + on[g[4]] + on[g[5]] >= 3);
+  for (let t = 0; t < trials; t++) {
+    for (let i = 0; i < 6; i++) {
+      const j = i + Math.floor(Math.random() * (45 - i));
+      const tmp = bag[i]; bag[i] = bag[j]; bag[j] = tmp;
+      on[bag[i]] = 1;
+    }
+    if (any(before)) a++;
+    if (any(after)) b++;
+    for (let i = 0; i < 6; i++) on[bag[i]] = 0;
+  }
+  return [a / trials * 100, b / trials * 100];
+}
+function openTune() {
+  if (!ticket) return;
+  const taken = new Set();
+  const games = ticket.games.map(g => g.nums);
+  const shapes = [];
+  const keeps = games.map(nums => {
+    const a = analyze(nums, ticket.round);
+    const d = a.best ? draws.get(a.nos[0]) : null;
+    shapes.push(d);
+    const keep = d ? nums.filter(n => d.win.includes(n) && !taken.has(n)).slice(0, 4) : [];
+    keep.forEach(n => taken.add(n));
+    return new Set(keep);
+  });
+  tune = { games, keeps, shapes, made: null };
+  $("tuneOut").innerHTML = "";
+  renderTuneGames();
+  showTab("tune");
+}
+function renderTuneGames() {
+  $("tuneGames").innerHTML = tune.games.map((nums, i) => `<div class="row">
+    <b>${letter(i)}게임</b> <span class="sub">${tune.keeps[i].size}개 남김</span>
+    <div class="balls mt">${nums.map(n => {
+      const on = tune.keeps[i].has(n);
+      return `<button class="ball ${color(n)}${on ? "" : " dim"}" data-keep="${i}-${n}" aria-pressed="${on}">${n}</button>`;
+    }).join("")}</div></div>`).join("");
+}
+$("tuneGames").onclick = e => {
+  const v = e.target.dataset.keep;
+  if (!v) return;
+  const [i, n] = v.split("-").map(Number);
+  if (tune.keeps[i].has(n)) tune.keeps[i].delete(n); else tune.keeps[i].add(n);
+  renderTuneGames();
+};
+function makeTune() {
+  if (!tune) return;
+  const avoidPop = $("optPop").checked, avoidPast = $("optPast").checked, style = $("optStyle").value;
+  const recent = recentCounts(roundsDesc().slice(0, 5).map(no => draws.get(no)));
+  const weight = style === "recent" ? n => 1 + 3 * (recent[n] || 0) : null;
+  const kept = new Set(tune.keeps.flatMap(k => [...k]));
+  const used = new Set();
+  let relaxed = false;
+  const passes = nums => !(avoidPop && popular(nums)) && !(avoidPast && wasTop3(nums));
+  const made = tune.games.map((old, i) => {
+    const keep = [...tune.keeps[i]], need = 6 - keep.length, shape = tune.shapes[i];
+    let best = null, fallback = null, score = Infinity;
+    if (!need) {
+      fallback = sortNums(keep);
+      if (passes(fallback)) best = fallback;
+    } else {
+      let pool = ALL.filter(n => !kept.has(n) && !used.has(n) && !old.includes(n));
+      if (pool.length < need) pool = ALL.filter(n => !keep.includes(n));
+      for (let t = 0; t < 400; t++) {
+        const nums = sortNums([...keep, ...pick(pool, need, weight)]);
+        if (!fallback) fallback = nums;
+        if (!passes(nums)) continue;
+        if (style !== "shape" || !shape) { best = nums; break; }
+        const s = Math.abs(oddCount(nums) - oddCount(shape.win)) * 20 + Math.abs(sumOf(nums) - sumOf(shape.win));
+        if (s < score) { best = nums; score = s; }
+        if (!s) break;
+      }
+    }
+    if (!best) relaxed = true;
+    const nums = best || fallback;
+    nums.forEach(n => used.add(n));
+    return nums;
+  });
+  tune.made = made;
+  const [p1, p2] = winRates(tune.games, made);
+  $("tuneOut").innerHTML = `<div class="card"><h2>추천 번호</h2>
+    ${made.map((nums, i) => `<div class="row"><div class="between"><b>${letter(i)}게임</b>
+      <span class="sub">홀수 ${oddCount(nums)}개 · 합계 ${sumOf(nums)}</span></div>
+      <div class="balls mt">${nums.map(n => ball(n)).join("")}</div></div>`).join("")}
+    ${relaxed ? `<p class="sub red">남긴 번호 때문에 일부 게임은 조건을 다 맞추지 못했습니다. 남길 번호를 줄여 보세요.</p>` : ""}
+    <table class="mt"><tr><th></th><th>손질 전</th><th>손질 후</th></tr>
+      <tr><td>겹친 번호</td><td>${overlapCount(tune.games)}개</td><td>${overlapCount(made)}개</td></tr>
+      <tr><td>하나라도 당첨</td><td>약 ${p1.toFixed(1)}%</td><td>약 ${p2.toFixed(1)}%</td></tr></table>
+    <p class="sub mt">가상 추첨 20만 번으로 계산한 5등 이상 확률입니다. 1등 확률은 손질해도 같습니다.</p>
+    <button class="mt" id="saveTune">${expectedRound() + 1}회 번호로 보관함에 저장</button>
+    <button class="light mt" id="markTune">용지 표시 화면 보기</button></div>`;
+  $("tuneOut").scrollIntoView({ behavior: "smooth" });
+}
+$("makeTune").onclick = () => {
+  toast("번호를 고르고 있습니다...");
+  setTimeout(makeTune, 50);
+};
+$("tuneOut").onclick = e => {
+  if (!tune || !tune.made) return;
+  const games = tune.made.map(nums => ({ nums, type: "수동" }));
+  if (e.target.id === "markTune") openMark(games);
+  if (e.target.id === "saveTune") {
+    const isNew = addBox({ round: expectedRound() + 1, games }, false);
+    toast(isNew ? "보관함에 저장했습니다. 구매한 뒤 '구매했어요'를 눌러 주세요." : "이미 보관함에 있는 번호입니다.");
+    showTab("box");
+  }
+};
+
+/* ---------- 용지 표시 화면 ---------- */
+function openMark(games) {
+  mark = { games, i: 0 };
+  renderMark();
+  $("markView").classList.add("on");
+}
+function renderMark() {
+  const nums = mark.games[mark.i].nums;
+  $("markTabs").innerHTML = mark.games.map((g, i) =>
+    `<button class="${i === mark.i ? "" : "light"}" data-mark="${i}">${letter(i)}</button>`).join("");
+  $("markGrid").innerHTML = ALL.map(n => `<span class="${nums.includes(n) ? "pick" : ""}">${n}</span>`).join("");
+  $("markNums").textContent = nums.join("  ");
+}
+$("markTabs").onclick = e => {
+  if (e.target.dataset.mark === undefined) return;
+  mark.i = Number(e.target.dataset.mark);
+  renderMark();
+};
+$("closeMark").onclick = () => $("markView").classList.remove("on");
+
+/* ---------- 보관함·장부 ---------- */
+function keyOf(t) { return t.round + ":" + t.games.map(g => g.nums.join("-")).sort().join("/"); }
+function addBox(t, bought) { // 새로 담으면 true
+  const old = box.find(x => keyOf(x) === keyOf(t));
+  if (old) old.bought = old.bought || bought;
+  else box.push({ round: t.round, games: t.games, bought });
+  saveBox();
+  return !old;
+}
+function saveBox() {
+  if (!writeStore("lottoBox", box)) toast("보관함을 저장하지 못했습니다.");
+  renderBox();
+}
+function renderLedger() {
+  const months = {};
+  let spent = 0, income = 0, pending = false;
+  box.filter(x => x.bought).forEach(x => {
+    const m = drawDate(x.round).slice(0, 7), o = outcome(x);
+    const row = months[m] || (months[m] = { spent: 0, income: 0 });
+    row.spent += x.games.length * PRICE;
+    spent += x.games.length * PRICE;
+    if (o) { row.income += o.sum; income += o.sum; pending = pending || o.pending; }
+  });
+  const now = new Date();
+  const key = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  const cur = months[key] || { spent: 0, income: 0 };
+  const over = budget && cur.spent > budget;
+  $("ledger").innerHTML = `<h2>구매 장부</h2>
+    <p class="sub">이번 달 구매액</p><div class="headline">${won(cur.spent)}</div>
+    ${budget ? `<p class="${over ? "red" : "sub"}">${over ? `예산 ${won(budget)}을 ${won(cur.spent - budget)} 넘었습니다.`
+      : `예산 ${won(budget)} 중 ${won(budget - cur.spent)} 남았습니다.`}</p>`
+      : `<p class="sub">설정에서 한 달 예산을 정할 수 있습니다.</p>`}
+    <table class="mt"><tr><th>전체</th><th>구매</th><th>당첨</th><th>차액</th></tr>
+      <tr><td>합계</td><td>${won(spent)}</td><td>${won(income)}</td><td>${won(income - spent)}</td></tr></table>
+    ${Object.keys(months).length ? `<details class="mt"><summary>월별로 보기</summary><table>
+      <tr><th>월</th><th>구매</th><th>당첨</th><th>차액</th></tr>
+      ${Object.keys(months).sort().reverse().map(m => `<tr><td>${m}</td><td>${won(months[m].spent)}</td>
+        <td>${won(months[m].income)}</td><td>${won(months[m].income - months[m].spent)}</td></tr>`).join("")}</table></details>` : ""}
+    <p class="sub mt">'구매함'으로 표시된 번호만 추첨일 기준으로 계산합니다.${pending ? " 확인 중인 당첨금은 빠져 있습니다." : ""}</p>`;
+}
+function renderBox() {
+  renderLedger();
+  if (!box.length) {
+    $("boxList").innerHTML = `<div class="card"><p class="sub">용지를 찍거나 손질한 번호를 저장하면 여기에 모입니다.</p></div>`;
+    return;
+  }
+  $("boxList").innerHTML = [...box].sort((a, b) => b.round - a.round).map(x => {
+    const o = outcome(x), key = keyOf(x);
+    const state = o ? (o.count ? `${o.best}등 당첨` : "낙첨") : x.round > expectedRound() ? "추첨 전" : "번호 대기";
+    return `<div class="card"><div class="between"><b>${x.round}회 · ${x.games.length}게임</b>
+      <span class="badge${o && o.count ? " win" : ""}">${state}</span></div>
+      <p class="sub">${drawDate(x.round)} 추첨 · ${x.bought ? "구매함" : "구매 전"}${o && o.count ? ` · ${moneyText(o)}` : ""}</p>
+      ${x.games.map((g, i) => `<div class="row"><div class="between"><span class="sub">${gameName(g, i)}</span>
+        ${o && o.ranks[i] ? `<span class="badge win">${o.ranks[i]}등</span>` : ""}</div>
+        <div class="balls mt">${g.nums.map(n =>
+          ball(n, o && !o.d.win.includes(n) && !(o.ranks[i] === 2 && n === o.d.bonus))).join("")}</div></div>`).join("")}
+      <div class="acts">
+        <button class="small" data-act="mark" data-key="${key}">용지 표시</button>
+        <button class="small light" data-act="buy" data-key="${key}">${x.bought ? "구매 취소" : "구매했어요"}</button>
+        <button class="small light" data-act="del" data-key="${key}">삭제</button></div></div>`;
+  }).join("");
+}
+$("boxList").onclick = e => {
+  const { act, key } = e.target.dataset;
+  const item = act && box.find(x => keyOf(x) === key);
+  if (!item) return;
+  if (act === "mark") openMark(item.games);
+  if (act === "buy") { item.bought = !item.bought; saveBox(); }
+  if (act === "del" && confirm(`${item.round}회 번호를 보관함에서 삭제할까요?`)) {
+    box = box.filter(x => x !== item);
+    saveBox();
+    renderTicket();
+  }
+};
+
+/* ---------- 규칙 실험실 ---------- */
+$("runLab").onclick = () => {
+  if (draws.size < 100) return toast("당첨번호가 더 필요합니다.");
+  $("labOut").innerHTML = `<p class="sub">계산하고 있습니다...</p>`;
+  setTimeout(() => {
+    const list = [...draws].sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    const five = make => Array.from({ length: 5 }, make);
+    const rules = [
+      ["무작위", () => five(() => pick(ALL, 6))],
+      ["겹치지 않게", () => { const s = pick(ALL, 30); return five((_, i) => s.slice(i * 6, i * 6 + 6)); }],
+      ["최근 5주", i => {
+        const c = recentCounts(list.slice(i - 5, i));
+        return five(() => pick(ALL, 6, n => 1 + 3 * (c[n] || 0)));
+      }]
+    ];
+    const repeat = 5, rounds = list.length - 5;
+    const rows = rules.map(([name, make]) => {
+      const c = [0, 0, 0, 0, 0, 0];
+      let any = 0;
+      for (let k = 0; k < repeat; k++) for (let i = 5; i < list.length; i++) {
+        const ranks = make(i).map(g => rank(g, list[i])).filter(Boolean);
+        if (ranks.length) any++;
+        ranks.forEach(r => { c[r]++; });
+      }
+      return `<tr><td>${name}</td><td>${(any / (rounds * repeat) * 100).toFixed(1)}%</td>
+        <td>${Math.round(c[5] / repeat)}</td><td>${(c[4] / repeat).toFixed(1)}</td>
+        <td>${((c[1] + c[2] + c[3]) / repeat).toFixed(1)}</td></tr>`;
+    });
+    $("labOut").innerHTML = `<table><tr><th>방법</th><th>하나라도</th><th>5등</th><th>4등</th><th>3등↑</th></tr>
+      ${rows.join("")}</table><p class="sub mt">${rounds}개 회차에 5게임씩, ${repeat}번 반복한 평균입니다.
+      작은 차이는 대부분 우연이며, 누를 때마다 결과가 달라집니다.</p>`;
+  }, 50);
+};
+$("runOverlap").onclick = () => {
+  const list = [...draws].sort((a, b) => a[0] - b[0]);
+  const six = [], five = [];
+  for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+    let hit = 0;
+    for (const n of list[i][1].win) if (list[j][1].win.includes(n)) hit++;
+    if (hit >= 5) (hit === 6 ? six : five).push([list[i], list[j]]);
+  }
+  const show = pairs => pairs.map(([a, b]) => `<div class="row"><b>${a[0]}회</b>
+    <div class="mt">${matchBalls(a[1], b[1].win)}</div><b>${b[0]}회</b>
+    <div class="mt">${matchBalls(b[1], a[1].win)}</div></div>`).join("");
+  $("overlapOut").innerHTML = `<p><b>6개 모두 같은 경우: ${six.length}쌍</b></p>${show(six)}
+    <details><summary>5개가 같은 경우: ${five.length}쌍</summary>${show(five)}</details>`;
+};
 
 /* ---------- 용지 인식 ---------- */
 function toCanvas(img, max) {
@@ -557,7 +1030,7 @@ function readQR(img) {
     if (!m) continue;
     const games = [...m[2].matchAll(/([a-z])(\d{12})/gi)].map(x => ({
       type: TYPES[x[1].toLowerCase()] || "",
-      nums: x[2].match(/\d{2}/g).map(Number)
+      nums: sortNums(x[2].match(/\d{2}/g).map(Number))
     })).filter(g => validGame(g.nums));
     if (games.length) return { round: Number(m[1]), games };
   }
@@ -582,9 +1055,11 @@ async function handlePhoto(e) {
     const img = await createImageBitmap(file);
     const qr = readQR(img);
     if (qr) {
+      const isNew = addBox(qr, true);
       setTicket(qr);
       fillTicketForm();
-      photoMsg(`QR로 ${qr.games.length}게임을 인식했습니다.`);
+      photoMsg(`QR로 ${qr.games.length}게임을 인식했습니다.` + (isNew ? " 보관함에도 담았습니다." : ""));
+      loadPrizes();
       const onStats = $("page-stats").classList.contains("on");
       $(onStats ? "analysis" : "result").scrollIntoView({ behavior: "smooth" });
     } else {
@@ -643,32 +1118,61 @@ $("csv").onchange = async e => {
 };
 $("backup").onclick = () => {
   if (!draws.size) return toast("저장된 회차가 없습니다.");
-  const rows = [...draws].sort((a, b) => b[0] - a[0])
-    .map(([no, d]) => [no, ...d.win, d.bonus].join(","));
-  const csv = "\uFEFF회차,번호1,번호2,번호3,번호4,번호5,번호6,보너스\n" + rows.join("\n");
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-  a.download = "lotto_backup.csv";
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  const rows = roundsDesc().map(no => [no, ...draws.get(no).win, draws.get(no).bonus].join(","));
+  download("lotto_backup.csv",
+    "\uFEFF회차,번호1,번호2,번호3,번호4,번호5,번호6,보너스\n" + rows.join("\n"), "text/csv");
 };
 
-/* ---------- 앱 이름 ---------- */
+/* ---------- 전체 백업 ---------- */
+$("backupAll").onclick = () => download("lotto_all_backup.json", JSON.stringify({
+  app: "daebak-lotto", name: $("appName").textContent, budget, box, draws: [...draws]
+}), "application/json");
+$("restore").onchange = async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const o = JSON.parse(await file.text());
+    if (!o || o.app !== "daebak-lotto" || !Array.isArray(o.box) || !Array.isArray(o.draws)) throw new Error();
+    o.draws.forEach(x => {
+      if (Array.isArray(x) && x[1] && validDraw(x[0], x[1].win, x[1].bonus)) draws.set(x[0], x[1]);
+    });
+    save();
+    const items = o.box.map(cleanItem).filter(Boolean);
+    items.forEach(x => addBox(x, x.bought));
+    budget = Number(o.budget) > 0 ? Number(o.budget) : budget;
+    writeStore("lottoBudget", budget);
+    $("budget").value = budget || "";
+    if (typeof o.name === "string" && o.name.trim()) storeName(o.name.trim().slice(0, 20));
+    render();
+    loadPrizes();
+    toast(`백업을 불러왔습니다. 보관함 ${items.length}건`);
+  } catch (err) {
+    toast("이 앱의 전체 백업 파일이 아닙니다.");
+  }
+  e.target.value = "";
+};
+
+/* ---------- 설정 ---------- */
 function applyName(name) {
   $("appName").textContent = name;
   $("nameInput").value = name;
   document.title = name;
 }
+function storeName(name) {
+  applyName(name);
+  try { localStorage.setItem("lottoName", name); return true; } catch (e) { return false; }
+}
 $("saveName").onclick = () => {
   const name = $("nameInput").value.trim();
   if (!name) return toast("이름을 입력하세요.");
-  applyName(name);
-  try {
-    localStorage.setItem("lottoName", name);
-    toast("이름을 바꿨습니다.");
-  } catch (e) { toast("이름을 저장하지 못했습니다."); }
+  toast(storeName(name) ? "이름을 바꿨습니다." : "이름을 저장하지 못했습니다.");
+};
+$("saveBudget").onclick = () => {
+  budget = Number($("budget").value.replace(/\D/g, "")) || 0;
+  $("budget").value = budget || "";
+  const ok = writeStore("lottoBudget", budget);
+  renderLedger();
+  toast(!ok ? "예산을 저장하지 못했습니다." : budget ? `한 달 예산을 ${won(budget)}으로 정했습니다.` : "예산을 쓰지 않습니다.");
 };
 
 /* ---------- 시작 ---------- */
@@ -676,11 +1180,13 @@ $("saveName").onclick = () => {
   let name = "";
   try { name = localStorage.getItem("lottoName") || ""; } catch (e) {}
   applyName(name || "대박로또");
+  $("ver").textContent = APP_VERSION;
   loadSaved();
   render();
   await loadBase();
   render();
   suggestRound();
+  checkVersion();
   await autoUpdate(false);
 })();
 </script>
